@@ -319,6 +319,16 @@ body.m .rec-acts .txt{justify-content:center}
 .slots{display:flex;flex-direction:column;gap:12px}
 .slots .addslot{height:auto;flex:1;margin-left:12px}
 
+/* mobile compare: sticky camera names */
+.cbar{display:none}
+body.m .cbar{display:block;position:sticky;top:0;height:0;z-index:30}
+.cbar-w{position:absolute;left:0;right:0;top:0;background:#fff;border-bottom:1px solid #e6e6e6;box-shadow:0 6px 14px rgba(0,0,0,.08);overflow:hidden;opacity:0;pointer-events:none;transform:translateY(-8px);transition:opacity .2s,transform .2s}
+.cbar.on .cbar-w{opacity:1;transform:none}
+.cbar-in{display:flex;padding:8px 0 8px 16px;width:max-content;min-width:100%;will-change:transform}
+.cbar .c{width:150px;flex:none;display:flex;align-items:center;gap:8px;padding-right:8px}
+.cbar .c img{width:44px;height:44px;object-fit:contain;background:#f5f6f6;border-radius:6px;flex:none}
+.cbar .c b{font-size:12px;line-height:15px;color:var(--ink)}
+
 /* ===== MOBILE overrides ===== */
 body.m #app{container-type:size;scroll-snap-type:y mandatory;scroll-padding-top:26px}
 body.m .q{padding:24px 16px 40px;min-height:calc(100cqh - 26px);scroll-snap-align:start}
@@ -560,6 +570,7 @@ function scrollTop0(){window.scrollTo({top:0,behavior:'instant'});$('#app').scro
 function show(id){
   ['plp','quiz','results','compare'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id));
   scrollTop0();
+  if(typeof cmpBarUpdate==='function')cmpBarUpdate();
   $('#progV').style.display=id==='quiz'&&!document.body.classList.contains('m')?'flex':'none';
 }
 
@@ -744,14 +755,25 @@ function renderCmp(){
   // mobile
   const head=cams.map(c=>`<div class="col"><div class="chd"><div class="tr">${c.best?'<span class="bm">BEST MATCH</span>':'<span></span>'}<button class="x" ${dis} data-act="rm" data-id="${c.id}">×</button></div><div class="im"><img src="${I}${c.img}" alt=""></div><b>${c.name}</b><div class="p">${c.price}</div><button class="btn">View product</button></div></div>`).join('');
   const row=(lab,fn,sp)=>`<div class="mrowlab ${sp?'sp':''}">${lab}</div><div class="mrowv">${cams.map(fn).join('').replace(/<div class="cell/g,'<div class="cell')}</div>`;
-  const mob=`<div class="scr only-m"><div class="ctab"><div class="cols">${head}</div>
+  const bar=`<div class="cbar"><div class="cbar-w"><div class="cbar-in">${cams.map(c=>`<div class="c"><img src="${I}${c.img}" alt=""><b>${c.name}</b></div>`).join('')}</div></div></div>`;
+  const mob=`${bar}<div class="scr only-m"><div class="ctab"><div class="cols">${head}</div>
     <div class="msec">MATCHES YOUR ANSWERS</div>${MATCH.map(t=>row(t,()=>'<div class="cell"><span class="yes">Yes</span></div>')).join('')}
     <div class="msec">KEY SPECS</div>${SPECS.map((t,i)=>row(t,c=>`<div class="cell">${c.vals[i]}</div>`,1)).join('')}
     ${gone.map(g=>`<div class="addm" data-act="add" data-id="${g.id}">+ Add ${g.name} back</div>`).join('')}</div></div>`;
   $('#cmpBody').innerHTML=`<a class="bk" data-act="toresults">‹&nbsp; Back to results</a><h1>Compare cameras</h1>
    <p class="lead">The ${n} cameras that match your answers. Remove the ones you are not interested in right now, and add them back any time.</p>${desk}${mob}
    <p class="dnote only-m">Concept mock, not a live build</p>`;
+  const sc=$('#cmpBody .scr'),inn=$('#cmpBody .cbar-in');
+  if(sc&&inn)sc.addEventListener('scroll',()=>{inn.style.transform=`translateX(${-sc.scrollLeft}px)`},{passive:true});
+  cmpBarUpdate();
 }
+/* the compact bar appears once the full camera cards have scrolled out of view */
+function cmpBarUpdate(){
+  const bar=$('#cmpBody .cbar'),hd=$('#cmpBody .scr .chd');
+  if(!bar||!hd)return;
+  bar.classList.toggle('on',hd.getBoundingClientRect().bottom<=$('#app').getBoundingClientRect().top+60);
+}
+$('#app').addEventListener('scroll',cmpBarUpdate,{passive:true});
 
 /* device switch */
 function setMode(m){
