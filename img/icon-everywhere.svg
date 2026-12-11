@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Artwork">
+<path id="Vector" d="M38 30V22C38 19.3478 39.2643 16.8043 41.5147 14.9289C43.7652 13.0536 46.8174 12 50 12C53.1826 12 56.2348 13.0536 58.4853 14.9289C60.7357 16.8043 62 19.3478 62 22V30" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#0074BD"/>
+<path id="Vector_2" d="M19 58H17C14.2386 58 12 60.2386 12 63V79C12 81.7614 14.2386 84 17 84H19C21.7614 84 24 81.7614 24 79V63C24 60.2386 21.7614 58 19 58Z" fill="#B9D6EB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#0074BD"/>
+<path id="Vector_3" d="M83 58H81C78.2386 58 76 60.2386 76 63V79C76 81.7614 78.2386 84 81 84H83C85.7614 84 88 81.7614 88 79V63C88 60.2386 85.7614 58 83 58Z" fill="#B9D6EB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#0074BD"/>
+<path id="Vector_4" d="M60 28H40C30.0589 28 22 36.0589 22 46V72C22 81.9411 30.0589 90 40 90H60C69.9411 90 78 81.9411 78 72V46C78 36.0589 69.9411 28 60 28Z" fill="#E6F1F9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#0074BD"/>
+<path id="Vector_5" d="M24 50H76" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#0074BD"/>
+<path id="Vector_6" d="M60 58H40C36.134 58 33 61.134 33 65V75C33 78.866 36.134 82 40 82H60C63.866 82 67 78.866 67 75V65C67 61.134 63.866 58 60 58Z" fill="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#0074BD"/>
+<path id="Vector_7" d="M42 70H58" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#0074BD"/>
+<path id="Vector_8" d="M50 43C52.2091 43 54 41.2091 54 39C54 36.7909 52.2091 35 50 35C47.7909 35 46 36.7909 46 39C46 41.2091 47.7909 43 50 43Z" fill="#0074BD"/>
+</g>
+</svg>

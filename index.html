@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canon Camera Selector – clickable prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Antonio:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#0074bd;--ink:#323232;--grey:#5e6063;--line:#d0d2d3;--tint:#e6f1f9;--green:#1b7f3b}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Montserrat',Arial,sans-serif;color:#000;background:#fff;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;border:0;background:none}
+.hidden{display:none!important}
+
+/* device switch */
+.devsw{position:fixed;left:16px;bottom:16px;z-index:200;display:flex;background:#111;border-radius:999px;padding:4px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.devsw button{color:#fff;font-size:12px;font-weight:600;padding:8px 14px;border-radius:999px;opacity:.7}
+.devsw button.on{background:var(--blue);opacity:1}
+#phone{display:contents}
+.sb,.isl,.hbar{display:none}
+body.m{background:#e3e6ea;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px 0}
+body.m #phone{display:flex;flex-direction:column;position:relative;flex:none;width:414px;height:min(884px,calc(100vh - 32px));border:12px solid #14161a;border-radius:56px;background:#fff;overflow:hidden;box-shadow:0 0 0 2px #3b3f46,0 30px 70px rgba(0,0,0,.32)}
+body.m #app{width:100%;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;background:#fff;scroll-behavior:smooth;scrollbar-width:none;overscroll-behavior:contain}
+body.m #app::-webkit-scrollbar{display:none}
+body.m:not(.real) .sb{display:flex;flex:none;height:46px;align-items:flex-end;justify-content:space-between;padding:0 30px 6px 34px;font-size:15px;font-weight:600;color:#111;background:#fff;position:relative;z-index:5}
+body.m:not(.real) .sb svg{height:12px;width:auto;margin-left:6px}
+body.m:not(.real) .sb .ic{display:flex;align-items:center}
+body.m:not(.real) .isl{display:block;position:absolute;top:10px;left:50%;transform:translateX(-50%);width:104px;height:30px;border-radius:16px;background:#000;z-index:6}
+body.m:not(.real) .hbar{display:block;position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:130px;height:5px;border-radius:3px;background:#111;z-index:6;pointer-events:none}
+body.real{padding:0;display:block;background:#fff}
+body.real #phone{width:100%;height:100vh;height:100dvh;border:0;border-radius:0;box-shadow:none}
+body:not(.m) .only-m{display:none!important}
+body.m .only-d{display:none!important}
+
+/* header (real HTML; logo is a crop of the Figma capture) */
+.wrapx{max-width:1760px;margin:0 auto;padding:0 32px}
+.logo-c{display:block;width:106px;height:25px;background:url(img/header.png) -30px -14px/1440px 106px no-repeat;cursor:pointer;flex:none}
+.vdiv{width:1px;height:24px;background:#d8d8d8;flex:none}
+.hdr-d{background:#fff;position:relative;z-index:20}
+.hdr-d .hin{height:106px}
+.hdr-d .h1r{height:52px;display:flex;align-items:center;gap:16px;padding-top:2px}
+.hdr-d .store{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:500;color:#323232;margin-left:2px}
+.hdr-d .store img{width:16px;height:16px}
+.hsearch{flex:1 1 auto;max-width:520px;min-width:260px;margin:0 auto;height:40px;border:1.5px solid #6e7276;border-radius:22px;display:flex;align-items:center;gap:10px;padding:0 16px;font-size:14px;color:#6e7276;white-space:nowrap}
+.hsearch svg{width:20px;height:20px;flex:none}
+.hicons{display:flex;align-items:center;gap:14px}
+.hicons svg{width:22px;height:22px;display:block}
+.hdr-d nav{height:54px;display:flex;align-items:center;justify-content:center;gap:28px;font-size:14px;font-weight:500;color:#323232;padding-top:2px;white-space:nowrap}
+.hdr-d nav a{cursor:default}
+.hdr-m{background:#fff;padding:14px 16px 12px;border-bottom:1px solid #eee}
+.hdr-m .tr{display:flex;align-items:center;gap:14px;height:32px}
+.hdr-m .logo-c{width:106px;height:25px;margin-top:2px}
+.hdr-m .store{flex:1;display:flex;align-items:center;gap:6px;font-size:15px;font-weight:500;color:#323232}
+.hdr-m .store img{width:16px;height:16px}
+.hdr-m .tr svg{width:24px;height:24px;flex:none}
+.hdr-m .srch{display:none;margin-top:12px;height:44px;border:1.5px solid #323232;border-radius:22px;align-items:center;gap:10px;padding:0 16px;font-size:14px;color:#6e7276}
+.hdr-m .srch svg{width:20px;height:20px;flex:none}
+#plp .hdr-m .srch{display:flex}
+
+/* PLP */
+.plp-main{max-width:1760px;margin:0 auto;padding:0 32px 72px}
+.bc{display:flex;align-items:center;gap:8px;font-size:12px;color:#0071b8;margin-top:26px;height:16px}
+.bc img{width:16px;height:16px}
+.plp-h1{font-family:'Antonio','Montserrat',Impact,sans-serif;font-weight:700;font-size:64px;line-height:76px;color:#000;margin-top:14px}
+.plp-p{font-size:15px;line-height:24px;color:#323232;margin-top:14px;max-width:1376px}
+.rm{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;color:#0071b8;margin-top:28px}
+.rm img{width:16px;height:16px}
+.plp-cols{display:grid;grid-template-columns:320px minmax(0,1fr);gap:32px;margin-top:40px;align-items:start}
+.flt{display:flex;flex-direction:column}
+.flt .fh{background:#0071b8;color:#fff;font-weight:700;font-size:16px;height:52px;display:flex;align-items:center;padding:0 16px}
+.flt .fr{border:1px solid #d8d8d8;border-top:0;min-height:52px;display:flex;align-items:center;gap:10px;padding:0 16px;font-size:13px;color:#323232}
+.flt .fr b{flex:1;font-weight:700}
+.flt .fr span{flex:1}
+.flt .fr img.ch{width:16px;height:16px}
+.flt .fr.sw{height:56px}
+.flt .fr.sw img{width:44px;height:26px}
+.flt .nw{padding:12px;border:1px solid #d8d8d8;border-top:0}
+.notice{background:#f2f8ec;border:1px solid #7fa95a;display:flex;align-items:center;gap:10px;padding:14px;font-size:13px;color:#323232}
+.notice span{flex:1}.notice img{width:24px;height:24px}
+.flt .fr.pr{flex-direction:column;align-items:stretch;gap:10px;padding:14px 16px 18px;font-size:12px}
+.flt .rl{display:flex;justify-content:space-between;font-size:11px}
+.flt .rl span{flex:none}
+.flt .pr img{width:100%;height:16px}
+.tb{display:flex;align-items:center;height:52px;gap:16px}
+.tb .seg{display:flex}
+.tb .seg div{height:52px;display:flex;align-items:center;gap:8px;padding:0 18px;border:1px solid #c8c8c8;font-size:13px;font-weight:500;color:#323232}
+.tb .seg div:first-child{border:2px solid #0071b8;border-radius:4px}
+.tb .seg div:last-child{border-radius:4px}
+.tb .seg i{font-style:normal;font-size:14px;font-weight:400}
+.tb .sort{width:214px;height:52px;border:1px solid #c8c8c8;border-radius:4px;display:flex;align-items:center;padding:0 14px;font-size:13px;color:#323232}
+.tb .sort span{flex:1}.tb .sort img{width:16px;height:16px}
+.tb .sp{flex:1}
+.tb .pg{display:flex;align-items:center;gap:14px;font-size:13px;color:#323232}
+.tb .pg img{width:20px;height:20px}
+.tb .pg .lf{transform:rotate(180deg)}
+.tb .pg .pn{width:62px;height:52px;border:1px solid #c8c8c8;border-radius:4px;display:flex;align-items:center;padding:0 12px}
+.tb .pg .pn span{flex:1}.tb .pg .pn img{width:16px;height:16px}
+.nres{font-weight:700;font-size:16px;color:#000;margin:20px 0 20px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:36px 24px;align-items:start}
+.pc{display:flex;flex-direction:column;min-width:0}
+.pc .im{position:relative;background:#f5f6f6;aspect-ratio:1/1;width:100%}
+.pc .im>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pc .ex{position:absolute;left:0;top:0;background:#000;color:#fff;font-weight:700;font-size:12px;padding:6px 10px}
+.pc .qv{position:absolute;left:50%;bottom:11px;transform:translateX(-50%);width:120px;height:33px;border:1.5px solid #0071b8;border-radius:17px;background:#fff;color:#0071b8;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center}
+.pc .sm3{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding-top:6px}
+.pc .sm3 div{position:relative;aspect-ratio:105/79;overflow:hidden}
+.pc .sm3 img{width:100%;height:100%;object-fit:cover;display:block}
+.pc .sm3 .more:after{content:"+8";position:absolute;inset:0;background:rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#000}
+.pc .bd{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding-top:12px}
+.pc .nm{font-size:14px;line-height:20px;color:#000}
+.pc .nm b{font-weight:700}
+.pc .rt{display:flex;align-items:center;gap:2px;font-size:12px;color:#6e7276}
+.pc .rt img{width:14px;height:13px}
+.pc .rt span{margin-left:4px;white-space:pre}
+.pc .rv{font-size:11px;line-height:16px;color:#6e7276}
+.pc .tg{display:flex;gap:8px}
+.pc .tg i{font-style:normal;color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:2px;white-space:nowrap}
+.pc .bl{display:flex;gap:6px;font-size:12px;line-height:17px;color:#323232}
+.pc .pr{display:flex;flex-direction:column;gap:2px}
+.pc .pr b{font-size:16px;font-weight:700;color:#000}
+.pc .pr .was{display:flex;gap:6px;font-size:11px}
+.pc .pr .was s{color:#6e7276}.pc .pr .was em{font-style:normal;font-weight:500;color:#c8102e}
+.pc .pr .mo{font-size:11px;color:#0071b8}
+.pc .dl{font-size:11px;font-weight:500;color:#417505}
+.pc .st{font-size:11px;color:#417505}
+.pc .add{width:174px;height:47px;border-radius:24px;background:#417505;color:#fff;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center}
+.pc .wl{font-size:12px;color:#0071b8;white-space:pre}
+.entry{align-self:stretch;min-height:480px;border-radius:14px;overflow:hidden;background:linear-gradient(to right,#005ab4,#0074bd);display:flex;flex-direction:column;cursor:pointer;color:#fff;text-align:center;transition:box-shadow .2s,transform .2s}
+.entry:hover{box-shadow:0 14px 32px rgba(0,60,120,.35);transform:translateY(-2px)}
+.entry .ph{height:200px;flex:none;overflow:hidden}
+.entry .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.entry .eb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:22px 24px 24px}
+.entry h3{font-size:24px;font-weight:700}
+.entry p{font-size:15px;line-height:1.35}
+.entry .eb .btn{background:#fff;color:var(--blue);height:48px;padding:0 28px;border-radius:30px;font-size:15px;letter-spacing:0;margin-top:4px}
+.entry:hover .btn{filter:none;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+.banner{background:#e6f1f9;border:1px solid #b9d6eb;border-radius:14px;overflow:hidden;cursor:pointer}
+.banner .ph{height:170px}.banner .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.banner .bb{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.banner h3{font-size:20px;color:#323232}.banner p{font-size:14px;line-height:21px;color:#323232}
+.banner .btn{height:48px;padding:0 28px;border-radius:30px;font-size:15px;letter-spacing:0}
+.mfilt{display:none}
+body.m .plp-main{padding:12px 16px 0}
+body.m .bc{margin-top:0}
+body.m .plp-h1{font-size:44px;line-height:52px;margin-top:14px}
+body.m .plp-p{font-size:14px;line-height:22px;margin-top:14px}
+body.m .rm{margin-top:14px}
+body.m .plp-cols{display:block;margin-top:14px}
+body.m .flt,body.m .tb>*:not(.msort){display:none}
+body.m .mfilt{display:flex;flex-direction:column;gap:14px}
+.mfilt .fb{align-self:flex-start;background:#2e67b1;color:#fff;font-weight:700;font-size:13px;height:48px;padding:0 22px;border-radius:24px;display:flex;align-items:center}
+.mfilt .hs{display:flex;align-items:center;gap:10px;font-size:13px;color:#323232}
+.mfilt .hs span{flex:1}.mfilt .hs img{width:44px;height:26px}
+.mfilt .sort{height:48px;border:1px solid #c8c8c8;border-radius:4px;display:flex;align-items:center;padding:0 14px;font-size:13px;color:#323232}
+.mfilt .sort span{flex:1}.mfilt .sort img{width:16px;height:16px}
+body.m .nres{margin:14px 0}
+body.m .tb{display:none}
+body.m .pgrid{display:flex;flex-direction:column;gap:28px}
+body.m .pc .nm{font-size:15px;line-height:21px}
+body.m .pc .sm3 div{aspect-ratio:116/87}
+body.m .pc.hm{display:none}
+.dnote{font-size:11px;color:#777;padding:6px 16px;line-height:normal}
+.mnote{display:none;font-size:11px;font-weight:500;color:#6b6b6b;padding:24px 16px 20px}
+body.m .mnote{display:block}
+
+/* questions */
+.wrap-d{max-width:1440px;margin:0 auto;position:relative}
+.q{display:flex;flex-direction:column;align-items:center;padding:56px 0 64px;min-height:calc(100vh - 106px);scroll-margin-top:0}
+.q.reveal{animation:rise .5s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+.q .top{width:1200px;display:flex;justify-content:flex-end;height:44px;align-items:center;margin-bottom:12px}
+.q .top.hide{visibility:hidden}
+.txt{color:var(--blue);font-weight:600;font-size:14px;letter-spacing:.42px;text-decoration:underline;text-underline-position:from-font;padding:0 4px;height:48px}
+.q h2{font-size:36px;line-height:44px;font-weight:700;text-align:center;width:1200px;margin-top:20px}
+.q .sub{color:var(--grey);font-size:16px;margin-top:8px;text-align:center}
+.answers{width:1200px;display:flex;flex-wrap:wrap;gap:20px;justify-content:center;margin-top:32px}
+.answers.tall{gap:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 28px;border-radius:999px;background:var(--blue);color:#fff;font-weight:600;font-size:14px;letter-spacing:.42px;transition:filter .15s,transform .15s}
+.btn:hover{filter:brightness(1.1)}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:#fff;color:var(--blue);border:2px solid var(--blue);padding:0 24px;font-size:15px;letter-spacing:0}
+.btn.nxt{margin-top:28px}
+.nxbar{display:flex;flex-direction:column;align-items:center}
+.hint{color:#b3261e;font-size:13px;height:18px;margin-top:10px;opacity:0;transition:.2s}
+.hint.on{opacity:1}
+
+/* photo cards */
+.card{position:relative;width:224px;height:200px;border-radius:10px;overflow:hidden;background:#222;cursor:pointer;color:#fff;text-align:left;flex:none}
+.card.tall{width:282px;height:420px}
+.card img.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card .scrim{position:absolute;left:0;right:0;bottom:0;height:140px;background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.55) 50%,rgba(0,0,0,.92))}
+.card .lbl{position:absolute;left:48px;right:12px;bottom:32px;min-height:24px;display:flex;align-items:center;font-weight:600;font-size:17px;line-height:22px}
+.card.tall .lbl{left:16px;right:16px;bottom:16px;align-items:flex-end}
+.card .box{position:absolute;left:14px;bottom:32px;width:24px;height:24px;border-radius:6px;border:2px solid #fff;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}
+.card .box img{width:14px;height:14px;display:none}
+.card::after{content:"";position:absolute;inset:0;border-radius:10px;pointer-events:none;border:0 solid var(--blue);transition:.12s}
+.card:hover::after{border-width:2px;border-color:rgba(0,116,189,.45)}
+.card:hover{box-shadow:0 10px 24px rgba(0,51,102,.28)}
+.card.sel::after{border-width:4px;border-color:var(--blue)}
+.card.sel .box{background:var(--blue)}
+.card.sel .box img{display:block}
+.card .info{position:absolute;right:12px;top:10px;width:32px;height:32px;border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:center}
+.card .info img{width:20px;height:20px}
+/* option tiles */
+.tile{width:384px;height:240px;border:1px solid var(--line);border-radius:12px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px 24px;cursor:pointer;transition:.12s}
+.tile img{width:100px;height:100px}
+.tile b{font-size:20px;line-height:26px;text-align:center}
+.tile:hover{border-color:var(--blue);box-shadow:0 8px 20px rgba(0,51,102,.12)}
+.tile.sel{background:var(--tint);border:2px solid var(--blue)}
+.tile.none{height:200px;width:224px}
+.card.none{background:#fff;border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;padding:28px 24px;color:#000}
+.card.none::after{display:none}
+.card.none b{font-size:20px;line-height:26px;text-align:center}
+.card.none.sel{background:var(--tint);border:2px solid var(--blue)}
+
+/* progress */
+.prog-v{position:fixed;right:max(42px,calc((100vw - 1440px)/2 + 42px));top:294px;display:flex;flex-direction:column;gap:10px;z-index:50}
+.prog-v i{width:14px;height:36px;border-radius:7px;background:#e3e5eb;display:block;transition:.25s}
+.prog-v i.done{background:var(--blue)}
+.prog-v i.cur{background:#fff;box-shadow:inset 0 0 0 3px var(--blue)}
+.prog-h{display:none}
+body.m .prog-v{display:none}
+body.m .prog-h{display:flex;gap:4px;position:sticky;top:0;z-index:50;background:#fff;padding:12px 16px 8px}
+.prog-h i{flex:1;height:6px;border-radius:3px;background:#e3e5eb;display:block;transition:.25s}
+.prog-h i.done,.prog-h i.cur{background:var(--blue)}
+
+/* info tooltip */
+.card .info{cursor:help}
+.tip{display:none;position:absolute;right:-4px;top:34px;width:196px;background:#323232;color:#fff;font-size:12px;font-weight:500;line-height:17px;padding:10px 12px;border-radius:8px;text-align:left;box-shadow:0 6px 18px rgba(0,0,0,.3);z-index:6;cursor:default}
+.tip:before{content:"";position:absolute;right:14px;top:-5px;width:10px;height:10px;background:#323232;transform:rotate(45deg)}
+body:not(.m) .info:hover .tip,.info:focus-visible .tip,.info.open .tip{display:block}
+body.m .tip{width:150px}
+
+/* results */
+.res{padding:24px 120px 72px;max-width:1440px;margin:0 auto}
+.res .nav{display:flex;justify-content:space-between;align-items:center;height:44px}
+.back{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px;color:var(--ink)}
+.back img{width:24px;height:24px}
+.res .acts{display:flex;gap:8px}
+.lblh{font-size:13px;font-weight:700;letter-spacing:1.04px;margin:48px 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:13px;font-weight:500;color:var(--ink);background:#fff}
+.rec-h{display:flex;justify-content:space-between;align-items:flex-start;margin-top:48px}
+.rec-h h2{font-size:32px;line-height:40px}
+.rec-acts{display:flex;gap:12px;align-items:center}
+.rec-acts .btn{gap:10px;white-space:nowrap}
+.rec-acts svg{width:20px;height:20px;flex:none}
+.rec-acts .txt{display:inline-flex;align-items:center;gap:8px;text-decoration:none;white-space:nowrap}
+.rec-acts .txt:hover{text-decoration:underline}
+body.m .rec-acts .txt{justify-content:center}
+.rec-h p,.alt-h p{color:var(--grey);font-size:16px;margin-top:6px}
+.reccard{margin-top:24px;border:2px solid var(--blue);border-radius:20px;height:480px;display:flex;overflow:hidden;box-shadow:0 12px 32px rgba(0,51,102,.1)}
+.reccard .im{width:500px;background:#f5f5f5;display:flex;align-items:center;justify-content:center;position:relative;flex:none}
+.reccard .im img{width:420px;height:420px;object-fit:contain}
+.badge{position:absolute;left:24px;top:24px;background:#000;color:#fff;font-size:12px;font-weight:700;letter-spacing:.96px;padding:8px 14px;border-radius:999px}
+.reccard .dt{flex:1;padding:44px 48px;display:flex;flex-direction:column;gap:20px}
+.reccard h3{font-size:40px;line-height:48px}
+.sm{font-size:12px;font-weight:600;color:var(--grey);letter-spacing:.72px;margin-bottom:10px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{position:relative;border:1px solid var(--line);background:#f5f5f5;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:500;color:var(--grey);white-space:nowrap}
+.tag.m{background:#e7f4ea;border-color:var(--green);color:#14532d;font-weight:600;padding:7px 14px 7px 36px}
+.tag.m::before{content:"";position:absolute;left:12px;top:7px;width:16px;height:16px;background:url(img/check-green.svg) center/contain no-repeat}
+.reccard .sp{flex:1}
+.reccard hr,.altc hr{border:0;border-top:1px solid #e3e4e5}
+.pa{display:flex;justify-content:space-between;align-items:center;height:60px}
+.price{font-size:36px;font-weight:700;line-height:42px}
+.cb{display:inline-block;background:var(--tint);color:#005ab4;font-size:12px;font-weight:700;padding:5px 10px;border-radius:6px;vertical-align:middle;margin-left:12px}
+.pa small{display:block;font-size:13px;color:var(--grey);margin-top:4px}
+.alt-h{margin-top:64px}
+.alt-h h2{font-size:28px;line-height:36px}
+.alts{display:flex;gap:24px;margin-top:24px}
+.altc{width:384px;border:1px solid #e0e0e0;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.altc .im{height:280px;background:#f5f5f5;display:flex;align-items:center;justify-content:center}
+.altc .im img{width:260px;height:260px;object-fit:contain}
+.altc .bd{padding:28px;display:flex;flex-direction:column;gap:14px;flex:1}
+.altc h3{font-size:24px;line-height:30px}
+.altc p.d{font-size:14px;line-height:22px;color:var(--grey);height:66px;overflow:hidden}
+.altc .price{font-size:28px;line-height:34px}
+.altc .price small{display:block;font-size:13px;font-weight:400;color:var(--grey);line-height:normal;margin-top:2px}
+.altc .btn{width:100%;margin-top:auto}
+.pw{margin-top:48px;font-size:12px;font-weight:700;letter-spacing:.72px;color:#0b2a4a}
+.ans-acc{display:none}
+
+/* compare */
+.cmp{padding:28px 120px 56px;max-width:1440px;margin:0 auto}
+.cmp .bk{font-size:14px;font-weight:500;color:var(--ink);cursor:pointer;display:inline-block}
+.cmp h1{font-size:36px;margin:12px 0}
+.cmp .lead{font-size:15px;color:#6b6b6b}
+.ctab{display:flex;margin-top:16px;width:1200px}
+.ctab .lab{width:220px;flex:none}
+.ctab .cols{display:flex;flex:none}
+.col{width:245px;flex:none}
+.chd{height:364px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:10px;border-bottom:1px solid #e6e6e6}
+.chd .tr{width:100%;display:flex;justify-content:space-between;align-items:center;min-height:32px}
+.bm{background:#000;color:#fff;font-size:10px;font-weight:700;padding:4px 8px}
+.x{width:32px;height:32px;border-radius:16px;border:1.5px solid #bdbdbd;background:#fff;font-size:22px;line-height:1;color:#111;display:flex;align-items:center;justify-content:center}
+.x:hover{border-color:#000}
+.x[disabled]{opacity:.3;cursor:not-allowed}
+.chd .im{height:160px;width:100%;background:#f5f6f6;border-radius:8px}
+.chd .im img{width:100%;height:100%;object-fit:contain}
+.chd b{font-size:16px;text-align:center}
+.chd .p{font-size:18px;font-weight:700}
+.chd .btn{width:100%;height:44px;border-radius:30px}
+.cl{padding:20px 16px 16px 20px;height:364px}
+.cl b{display:block;font-size:16px;margin-bottom:6px}
+.cl span{font-size:13px;color:#6b6b6b;line-height:1.4}
+.cell{height:52px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid #e6e6e6;font-size:14px;font-weight:500;color:var(--ink);padding:0 12px;text-align:center}
+.cell.l{justify-content:flex-start;font-weight:500}
+.cell.l.s{font-weight:600}
+.ctab .cols .cell:nth-child(odd){}
+.sec{height:34px;display:flex;align-items:center;padding:0 12px;background:#f4f8fb;font-size:11px;font-weight:700;color:#6b6b6b}
+.yes{display:inline-flex;align-items:center;gap:6px;background:#e8f5ec;border:1px solid #2e8b57;color:#1b6b3a;border-radius:14px;padding:4px 10px 4px 8px;font-size:12px;font-weight:600}
+.yes::before{content:"";width:14px;height:14px;background:url(img/check-green.svg) center/contain no-repeat}
+.addslot{width:230px;margin-left:12px;margin-bottom:0;border:2px dashed #b9d6ea;border-radius:8px;background:#f8fbfd;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer;color:var(--blue);font-weight:600;font-size:14px;align-self:stretch;height:884px;flex:none}
+.addslot .pl{width:40px;height:40px;border-radius:20px;background:var(--tint);display:flex;align-items:center;justify-content:center;font-size:22px}
+.addslot small{color:#777;font-weight:400;font-size:11px}
+.slots{display:flex;flex-direction:column;gap:12px}
+.slots .addslot{height:auto;flex:1;margin-left:12px}
+
+/* ===== MOBILE overrides ===== */
+body.m #app{container-type:size;scroll-snap-type:y mandatory;scroll-padding-top:26px}
+body.m .q{padding:24px 16px 40px;min-height:calc(100cqh - 26px);scroll-snap-align:start}
+body.m .nxbar{position:sticky;bottom:0;z-index:20;align-self:stretch;margin:auto -16px -40px;padding:12px 16px 30px;background:#fff;box-shadow:0 -6px 16px rgba(0,0,0,.08)}
+body.m .nxbar .btn.nxt{margin-top:0;width:100%}
+body.m .nxbar .hint{height:auto;margin:0 0 8px;text-align:center}
+body.m .nxbar .hint:not(.on){display:none}
+body.m .q .top{width:100%;margin:0 0 4px}
+body.m .q h2{width:100%;font-size:24px;line-height:30px;text-align:left;margin-top:12px}
+body.m .q .sub{text-align:left;width:100%;margin-top:6px;font-size:14px}
+body.m .answers{width:100%;gap:12px;margin-top:16px;justify-content:flex-start}
+body.m .card,body.m .card.tall{width:calc(50% - 6px);height:173px}
+body.m .card.tall{height:236px}
+body.m .card .lbl{left:44px;right:8px;bottom:24px;font-size:14px;line-height:18px}
+body.m .card.tall .lbl{left:12px;bottom:12px}
+body.m .card .box{left:12px;bottom:24px}
+body.m .card.tall .lbl{font-size:14px}
+body.m .tile{width:100%;height:auto;flex-direction:row;padding:16px;justify-content:flex-start;gap:16px}
+body.m .tile img{width:64px;height:64px}
+body.m .tile b{text-align:left;font-size:18px}
+body.m .card.none{width:100%;height:80px}
+body.m .card .info{right:8px;top:8px;width:28px;height:28px}
+body.m .res{padding:16px 16px 48px}
+body.m .res .acts{display:none}
+body.m .lblh{margin-top:20px}
+body.m .chips{display:none}
+body.m .ans-acc{display:block;border:1px solid var(--line);border-radius:8px}
+body.m .ans-acc summary{padding:14px 16px;font-weight:700;font-size:13px;letter-spacing:1px;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+body.m .ans-acc summary::after{content:"+";font-size:18px;line-height:14px}
+body.m .ans-acc[open] summary::after{content:"–"}
+body.m .ans-acc .chips{display:flex;padding:0 16px 16px}
+body.m .rec-h{flex-direction:column;gap:16px;margin-top:28px}
+body.m .rec-h h2{font-size:26px;line-height:32px}
+body.m .rec-acts{flex-direction:column-reverse;align-items:stretch;gap:10px}
+body.m .rec-h .btn{width:100%}
+body.m .reccard{flex-direction:column;height:auto;border-radius:16px}
+body.m .reccard .im{width:100%;height:280px}
+body.m .reccard .im img{width:240px;height:240px}
+body.m .reccard .dt{padding:24px 20px;gap:16px}
+body.m .reccard h3{font-size:28px;line-height:34px}
+body.m .pa{flex-direction:column;height:auto;align-items:stretch;gap:16px}
+body.m .price{font-size:30px}
+body.m .alts{flex-direction:column;gap:16px}
+body.m .altc{width:100%}
+body.m .alt-h{margin-top:40px}
+body.m .alt-h h2{font-size:22px;line-height:28px}
+body.m .cmp{padding:16px 0 32px}
+body.m .cmp .bk,body.m .cmp h1,body.m .cmp .lead{margin-left:16px;margin-right:16px;display:block}
+body.m .cmp h1{font-size:28px}
+body.m .scr{overflow-x:auto;margin-top:16px;padding-bottom:8px}
+body.m .ctab{display:block;width:max-content;margin-top:0;min-width:100%;padding:0 16px}
+body.m .ctab .lab{display:none}
+body.m .ctab .cols{display:flex;width:max-content}
+body.m .col{width:150px;margin-right:0}
+body.m .chd{height:auto;padding:8px 10px 16px;gap:6px}
+body.m .chd .im{height:100px}
+body.m .chd .btn{font-size:13px;height:40px}
+body.m .mrow{display:block}
+.mrow{display:none}
+body.m .rows-d{display:none}
+body.m .rows-m{display:block}
+.rows-m{display:none}
+body.m .slots{display:none}
+body.m .mslot{display:flex}
+.mslot{display:none}
+body.m .mrowlab{position:sticky;left:16px;font-size:14px;font-weight:600;padding:14px 0 4px;width:calc(390px - 32px);color:var(--ink)}
+body.m .mrowlab.sp{font-weight:500}
+body.m .mrowv{display:flex;border-bottom:1px solid #e6e6e6}
+body.m .mrowv .cell{width:150px;border:0;height:40px;padding:0 6px;font-size:13px}
+body.m .msec{position:sticky;left:0;height:36px;display:flex;align-items:center;padding:0 16px;margin:0 -16px;background:#f4f8fb;font-size:11px;font-weight:700;color:#6b6b6b;width:390px}
+body.m .addm{margin:16px;border:2px dashed #b9d6ea;border-radius:8px;padding:14px;text-align:center;color:var(--blue);font-weight:600;font-size:14px;cursor:pointer;background:#f8fbfd;width:calc(390px - 32px);position:sticky;left:16px}
+</style>
+</head>
+<body>
+<div id="phone">
+<div class="sb"><span>9:41</span><span class="ic"><svg viewBox="0 0 18 12" fill="#111"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5" width="3" height="7" rx=".8"/><rect x="10" y="2.5" width="3" height="9.5" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></svg><svg viewBox="0 0 16 12" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round"><path d="M1 4.2a10 10 0 0 1 14 0"/><path d="M3.6 7a6.4 6.4 0 0 1 8.8 0"/><circle cx="8" cy="10" r="1" fill="#111" stroke="none"/></svg><svg viewBox="0 0 27 12" fill="none"><rect x=".5" y=".5" width="22" height="11" rx="3.2" stroke="#111" opacity=".4"/><rect x="2" y="2" width="19" height="8" rx="2" fill="#111"/><rect x="24" y="4" width="2" height="4" rx="1" fill="#111" opacity=".5"/></svg></span></div>
+<i class="isl"></i>
+<div id="app">
+  <!-- Headers -->
+  <template id="hdr">
+    <div class="hdr-d only-d"><div class="wrapx"><div class="hin">
+      <div class="h1r">
+        <a class="logo-c" data-go="plp" title="Canon"></a><span class="vdiv"></span>
+        <span class="store">Store <img src="img/plp/chev-d.svg" alt=""></span>
+        <div class="hsearch"><svg viewBox="0 0 24 24" fill="none" stroke="#323232" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Search the Canon Store</div>
+        <div class="hicons">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#323232" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.5c1.2-2.4 3.2-3.5 5.5-3.5s4.3 1.1 5.5 3.5"/></svg><span class="vdiv"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="#323232" stroke-width="1.6" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.5 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg><span class="vdiv"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="#323232" stroke-width="1.6" stroke-linejoin="round"><path d="M4 9h16l-1.5 10.5h-13z"/><path d="M8.5 9l3.5-5 3.5 5"/></svg>
+        </div>
+      </div>
+      <nav><a>Cameras</a><a>Ink, Toner &amp; Paper</a><a>Printers &amp; Office</a><a>Lenses</a><a>Video Cameras &amp; Camcorders</a><a>Accessories &amp; More Products</a><a>Gifts &amp; Buying Guides</a><a>Offers</a></nav>
+    </div></div></div>
+    <div class="hdr-m only-m">
+      <div class="tr"><a class="logo-c" data-go="plp" title="Canon"></a>
+        <span class="store">Store <img src="img/plp/chev-d.svg" alt=""></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="#323232" stroke-width="1.6" stroke-linejoin="round"><path d="M4 9h16l-1.5 10.5h-13z"/><path d="M8.5 9l3.5-5 3.5 5"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="#323232" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></div>
+      <div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="#323232" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Search the Canon Store</div>
+    </div>
+  </template>
+
+  <!-- PLP (real HTML, built from Figma frames NEW · C PLP · Desktop and FIXED · E PLP · Mobile) -->
+  <section id="plp">
+    <div data-hdr></div>
+    <main class="plp-main">
+      <div class="bc"><img class="only-m" src="img/plp/chev-bold.svg" alt="" style="transform:rotate(180deg)"><span class="only-d">Home</span><img class="only-d" src="img/plp/chev-r.svg" alt=""><span>Cameras</span></div>
+      <h1 class="plp-h1">CAMERAS</h1>
+      <p class="plp-p"><span class="only-d">Mirrorless cameras and lenses can form a compact camera system to produce powerful, creative images. Cutting-edge technology and features are packed into a smaller body, helping you to reach corners your DSLR can’t.</span><span class="only-m">Mirrorless cameras and lenses can form a compact camera system to produce powerful, creative images.</span></p>
+      <div class="rm">Read more <img class="only-m" src="img/plp/chev-blue.svg" alt=""></div>
+      <div class="plp-cols">
+        <aside class="flt only-d" id="flt"></aside>
+        <div>
+          <div class="mfilt only-m">
+            <div class="fb">FILTER</div>
+            <div class="hs"><span>Hide out of stock items</span><img src="img/plp/switch.svg" alt=""></div>
+            <div class="sort"><span>Sort By: Best Sellers</span><img src="img/plp/chev-d.svg" alt=""></div>
+            <div class="notice"><span>We’ve hidden items that are currently out of stock.</span><img src="img/plp/ellipse.svg" alt=""></div>
+          </div>
+          <div class="tb only-d">
+            <div class="seg"><div><i>▦</i>Grid</div><div><i>☰</i>List</div></div>
+            <div class="sort"><span>Sort By: Best Sellers</span><img src="img/plp/chev-d.svg" alt=""></div>
+            <div class="sp"></div>
+            <div class="pg"><img class="lf" src="img/plp/chev-bold.svg" alt=""><div class="pn"><span>1</span><img src="img/plp/chev-d.svg" alt=""></div><span style="white-space:pre">/  4</span><img src="img/plp/chev-r2.svg" alt=""></div>
+          </div>
+          <p class="nres">47 results</p>
+          <div class="pgrid" id="pgrid"></div>
+        </div>
+      </div>
+    </main>
+    <p class="mnote">Concept mock, not a live build</p>
+  </section>
+
+  <!-- Questions -->
+  <section id="quiz" class="hidden">
+    <div data-hdr></div>
+    <div class="prog-h" id="progH"></div>
+    <div class="wrap-d"><div id="qs"></div></div>
+    <div class="prog-v" id="progV"></div>
+  </section>
+
+  <!-- Results -->
+  <section id="results" class="hidden"><div data-hdr></div><div class="res" id="resBody"></div></section>
+  <!-- Compare -->
+  <section id="compare" class="hidden"><div data-hdr></div><div class="cmp" id="cmpBody"></div></section>
+</div>
+<i class="hbar"></i>
+</div>
+
+<div class="devsw"><button id="bd" class="on">Desktop</button><button id="bm">Mobile</button></div>
+
+<script>
+const I='img/';
+const Q=[
+ {id:'device',type:'single',tall:true,title:'Start by selecting your current main imaging device',sub:'Choose one',
+  opts:[['smartphone','I use my smartphone','q1-smartphone.png','17% 50%'],['compact','I have a compact camera','q1-compact.png'],['ilc',"I'm using an interchangeable lens camera",'q1-ilc.png'],['pro','I have a professional interchangeable lens camera','q1-pro.png']],btn:'Next'},
+ {id:'media',type:'single',tile:true,title:'Do you take photos, videos or both?',sub:'Choose one',
+  opts:[['photos','Mainly photos','icon-photos.svg'],['both','Both photos and videos','icon-both.svg'],['videos','Mainly videos','icon-videos.svg']],btn:'Next'},
+ {id:'want',type:'single',tile:true,title:'What do you want in a camera?',sub:'Choose one',
+  opts:[['learn','Something to learn with','icon-learn.svg'],['pro','Something I can go pro with','icon-pro.svg'],['every','Something I can take everywhere','icon-everywhere.svg']],btn:'Next'},
+ {id:'photo',type:'multi',title:'What do you take photos of?',sub:'Pick as many as you want',
+  opts:[['People','People','p-people.png'],['Nature','Nature / Wildlife','p-nature.png'],['Travel','Travel / Holidays','p-travel.png'],['Landscapes','Landscapes','p-landscapes.png'],['Macro','Close-up and macro','p-closeup.png'],['Architecture','Architecture','p-architecture.png'],['Sports','Sports','p-sports.png'],['Everyday','Everyday Life','p-everyday.png'],['Food','Food','p-food.png'],['Astro','Astrophotography','p-astro.png']],btn:'Next',skipIf:a=>a.media==='videos'},
+ {id:'video',type:'multi',title:'What do you take videos of?',sub:'Pick as many as you want',
+  opts:[['People','People','v-people.png'],['Nature','Nature / Wildlife','v-nature.png'],['Travel','Travel / Holidays','v-travel.png'],['Landscapes','Landscapes','v-landscapes.png'],['Macro','Close-up and macro','v-closeup.png'],['Architecture','Architecture','v-architecture.png'],['Sports','Sports','v-sports.png'],['Everyday','Everyday Life','v-everyday.png'],['Food','Food','v-food.png'],['Vlog','Vlogging or Recording Myself','v-vlog.png']],btn:'Next',skipIf:a=>a.media==='photos'},
+ {id:'feat',type:'multi',info:true,title:'Which of these camera features interest you?',sub:'Pick as many as you want',
+  opts:[['vari','Vari-angle screen','f-vari.png','Tilt and rotate the screen to shoot from high, low or selfie angles with ease'],['touch','Touch screen control','f-touch.png','Change camera settings quickly and intuitively with a touch screen'],['vf','Viewfinder','f-viewfinder.png','Look through the viewfinder to frame sharp shots, even in bright sunlight'],['mic','Compatible with external microphone','f-mic.png','Plug in an external microphone for clearer, richer sound in your videos'],['transfer','Transfer photos and videos to my phone','f-transfer.png','Send photos and videos to your phone wirelessly, ready to edit and share'],['remote','Remote control via my phone','f-remote.png','Control the camera and take shots from your phone with the Canon app'],['slowmo','Slow motion video','f-slowmo.png','Record high-frame-rate video that plays back in smooth slow motion'],['vr','Virtual reality video','f-vr.png','Capture immersive video you can watch in a virtual reality headset'],['live','Livestreaming','f-live.png','Stream live video straight from the camera, with no extra gear'],['none','None of these are important to me',null]],btn:'Show results',none:'none'}
+];
+const CAMS=[
+ {id:'r6iii',name:'EOS R6 Mark III',price:'£2,799.99',img:'r6iii.png',best:1,vals:['Full-frame','32.5 MP','Up to 40 fps','Up to 7K RAW','8.5-stop IS','Dual']},
+ {id:'r8',name:'EOS R8',price:'£1,229.99',img:'r8.png',vals:['Full-frame','24.2 MP','Up to 40 fps','4K 60p','No in-body IS','Single']},
+ {id:'r7',name:'EOS R7',price:'£1,089.99',img:'r7.png',vals:['APS-C','32.5 MP','Up to 30 fps','4K 60p','7-stop IS','Dual']},
+ {id:'r6ii',name:'EOS R6 Mark II',price:'£1,699.99',img:'r6ii.png',vals:['Full-frame','24.2 MP','Up to 40 fps','4K 60p','8-stop IS','Dual']}
+];
+const SPECS=['Sensor','Resolution','Continuous shooting','Video','Image stabiliser','Card slots'];
+const MATCH=['Slow motion video','Wi-Fi: transfer to your phone','Interchangeable lens camera'];
+
+let A={};            // answers
+let removed=[];      // compare
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+
+/* headers */
+$$('[data-hdr]').forEach(el=>el.innerHTML=$('#hdr').innerHTML);
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)show(g.dataset.go)});
+
+/* ----- PLP (rendered from data) ----- */
+const P='img/plp/';
+const SALE='#c8102e',LOW='#966800',DARK='#323232';
+const PROD=[
+ {im:'d1',sm:['d1a','d1b','d1c'],ex:1,b:'Canon EOS R50 Mirrorless Camera, Black',r:' + RF-S 18-45mm F4.5-6.3 IS STM Lens + Backpack + SD Card + Spare Battery',rt:'4.6 (319)',rv:'10 of 319 reviewers received a sample product or took part in a promotion',tags:[['SALE',SALE]],
+  bl:['Perfect for content creators who shoot stills and videos','Dual Pixel CMOS AF II, 24.2 MP, APS-C sensor, 12/15 fps¹, UHD 4K 30p video','Wi-Fi and Bluetooth®, Vari-Angle Touchscreen, Multi-Function Smart Shoe'],p:'£ 729.99',was:'£ 889.99',save:'£ 160.00',mo:'£ 30.42'},
+ {im:'d2',sm:['d2a','d2b','d2c'],ex:1,b:'Canon EOS R10 Mirrorless Camera',r:' + RF-S 55-210mm Lens + RF-S 18-45mm Lens + SD Card + Spare Battery',rt:'4.5 (375)',tags:[['SALE',SALE],['LOW STOCK',LOW]],
+  bl:['For enthusiasts and content creators wanting to be more creative','Dual Pixel CMOS AF II, deep learning, 15/23 fps (mech/elec shutter)','24.2 MP, APS-C Sensor, up to 4K 60p video, Wi-Fi and Bluetooth'],p:'£ 1,139.99',was:'£ 1,299.99',save:'£ 160.00',mo:'£ 47.50'},
+ {im:'d3',sm:['d3a','d3b','d3c'],b:'Canon EOS R6 Mark II Mirrorless Camera',r:' + RF 24-105mm F4-7.1 IS STM Lens',rt:'4.6 (251)',tags:[['SALE',SALE]],
+  bl:['Full-frame mirrorless camera that lets hybrid shooters master their craft','40 fps, Dual Pixel CMOS AF II, 24.2 megapixel, 8-stop in-body Image Stabilizer¹','4K 60p video², Bluetooth & Wi-Fi connectivity, Max ISO 102,400'],p:'£ 2,049.99',was:'£ 2,549.99',save:'£ 500.00',mo:'£ 85.42'},
+ {im:'d4',sm:['d4a','d4b','d4c'],b:'Canon EOS R5 Mark II Mirrorless Camera Body',r:'',rt:'4.5 (108)',tags:[['£ 450 CASHBACK',DARK]],
+  bl:['Full-frame mirrorless camera for advanced photographers and filmmakers','Up to 30 fps with Pre-capture, 45 MP stills and 8K 60p RAW video','Dual Pixel Intelligent AF with Action Priority AF and Eye Control AF'],p:'£ 4,499.99',nodel:0,plain:1},
+ {im:'d5',sm:['d3a','d3b','d3c'],b:'Canon EOS R6 Mark II Mirrorless Camera Body',r:'',rt:'4.6 (251)',tags:[['SALE',SALE]],
+  bl:['Full-frame mirrorless camera that lets hybrid shooters master their craft','40 fps, Dual Pixel CMOS AF II, 24.2 megapixel, 8-stop in-body Image Stabilizer¹','4K 60p video², Bluetooth & Wi-Fi connectivity, Max ISO 102,400'],p:'£ 1,699.99',was:'£ 2,199.99',save:'£ 500.00'}
+];
+function pcard(c,i){
+  const stars=Array(5).fill(`<img src="${P}star.svg" alt="">`).join('');
+  return `<article class="pc${i>=2?' hm':''}">
+   <div class="im"><img src="${P}${c.im}.png" alt="">${c.ex?'<span class="ex">EXCLUSIVE</span>':''}<span class="qv">QUICK VIEW</span></div>
+   <div class="sm3">${c.sm.map((s,k)=>`<div class="${k==2?'more':''}"><img src="${P}${s}.png" alt=""></div>`).join('')}</div>
+   <div class="bd">
+    <p class="nm"><b>${c.b}</b>${c.r}</p>
+    <div class="rt">${stars}<span>  ${c.rt}</span></div>
+    ${c.rv?`<p class="rv">${c.rv}</p>`:''}
+    <div class="tg">${c.tags.map(t=>`<i style="background:${t[1]}">${t[0]}</i>`).join('')}</div>
+    ${c.bl.map(b=>`<div class="bl"><span>•</span><span>${b}</span></div>`).join('')}
+    <div class="pr"><b>${c.p}</b>${c.was?`<div class="was"><s>Was ${c.was}</s><em>Save ${c.save}</em></div>`:''}${c.mo?`<span class="mo">From ${c.mo} per month</span>`:''}</div>
+    <span class="dl">Free Standard Delivery</span><span class="st">In stock online</span>
+    <div class="add">ADD TO BASKET</div><span class="wl">♡  Add to Wishlist</span>
+   </div></article>`;
+}
+const ENTRY=`<div class="entry only-d" data-act="start" role="button" tabindex="0"><div class="ph"><img src="${P}entry.png" alt=""></div>
+  <div class="eb"><h3>Cannot decide?</h3><p>Answer a few questions and we will pick the cameras that fit you.</p><button class="btn" data-act="start">Help me choose</button></div></div>`;
+const BANNER=`<div class="banner only-m" data-act="start" role="button" tabindex="0"><div class="ph"><img src="${P}entry.png" alt=""></div>
+  <div class="bb"><h3>Not sure which camera?</h3><p>Answer a few questions and we will pick the cameras that fit you.</p><button class="btn" data-act="start">Help me choose</button></div></div>`;
+$('#pgrid').innerHTML=PROD.map((c,i)=>(i===1?pcard(c,i)+ENTRY:pcard(c,i)+(i===0?BANNER:''))).join('');
+(function(){
+ const ch=`<img class="ch" src="${P}chev-d.svg" alt="">`;
+ const head=t=>`<div class="fr"><b>${t}</b>${ch}</div>`;
+ const item=t=>`<div class="fr"><span>${t}</span></div>`;
+ $('#flt').innerHTML=`<div class="fh">Filters</div>
+  <div class="fr sw"><span>Hide out of stock items</span><img src="${P}switch.svg" alt=""></div>
+  <div class="nw"><div class="notice"><span>We’ve hidden items that are currently out of stock.</span><img src="${P}ellipse.svg" alt=""></div></div>
+  ${head('Category')}${['Beginners Mirrorless Cameras (14)','Mid Range Mirrorless Cameras (32)','Professional Mirrorless Cameras (5)'].map(item).join('')}
+  ${head('Price')}<div class="fr pr"><span style="flex:none">Use the slider or text box to adjust your price range</span><div class="rl"><span>£ 559</span><span>£ 7,000</span></div><img src="${P}slider.svg" alt=""></div>
+  ${['Colour','Connectivity','Continuous Shooting Speed','Features','Good for','Lens Mount','Kit Configuration','Level','Megapixel'].map(head).join('')}`;
+})();
+
+const isM=()=>document.body.classList.contains('m');
+function scrollToEl(el,off=0,smooth=true){
+  const sc=isM()?$('#app'):document.scrollingElement,base=isM()?sc.getBoundingClientRect().top:0;
+  sc.scrollTo({top:el.getBoundingClientRect().top-base+sc.scrollTop-off,behavior:smooth?'smooth':'instant'});
+}
+function scrollTop0(){window.scrollTo({top:0,behavior:'instant'});$('#app').scrollTo({top:0,behavior:'instant'})}
+function show(id){
+  ['plp','quiz','results','compare'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id));
+  scrollTop0();
+  $('#progV').style.display=id==='quiz'&&!document.body.classList.contains('m')?'flex':'none';
+}
+
+/* ----- questions ----- */
+function qHTML(q,i){
+  let h=`<div class="q hidden" id="q-${q.id}" data-i="${i}">
+   <div class="top"><button class="txt" data-act="restart">Start over</button></div>
+   <h2>${q.title}</h2><p class="sub">${q.sub}</p><div class="answers ${q.tall?'tall':''}">`;
+  q.opts.forEach(o=>{
+    const v=o[0],l=o[1],im=o[2];
+    if(q.tile) h+=`<button class="tile" data-q="${q.id}" data-v="${v}"><img src="${I}${im}" alt=""><b>${l}</b></button>`;
+    else if(!im) h+=`<button class="card none" data-q="${q.id}" data-v="${v}"><b>${l}</b></button>`;
+    else h+=`<div class="card ${q.tall?'tall':''}" role="button" tabindex="0" data-q="${q.id}" data-v="${v}">
+      <img class="ph" src="${I}${im}" alt="" ${o[3]&&q.tall?`style="object-position:${o[3]}"`:''}>
+      <div class="scrim"></div><div class="lbl">${l}</div>
+      ${q.tall?'':`<div class="box"><img src="${I}check.svg" alt=""></div>`}
+      ${q.info&&o[3]?`<div class="info" data-info="${v}" tabindex="0"><img src="${I}info.svg" alt="i"><span class="tip" role="tooltip">${o[3]}</span></div>`:''}</div>`;
+  });
+  const hint=`<p class="hint" id="h-${q.id}">Please choose an answer to continue</p>`;
+  h+=`</div>${q.type==='single'?hint:`<div class="nxbar"><button class="btn nxt" data-act="next" data-q="${q.id}">${q.btn}</button>${hint}</div>`}</div>`;
+  return h;
+}
+$('#qs').innerHTML=Q.map(qHTML).join('');
+
+function buildProg(){
+  const n=Q.length+1;
+  $('#progV').innerHTML=$('#progH').innerHTML=Array.from({length:n},()=>'<i></i>').join('');
+}
+buildProg();
+let cur=0;
+function setProg(c){
+  cur=c;
+  [$('#progV'),$('#progH')].forEach(p=>[...p.children].forEach((el,i)=>{el.className=i<c?'done':i===c?'cur':''}));
+}
+
+function startQuiz(){
+  A={};removed=[];
+  $$('.card.sel,.tile.sel').forEach(e=>e.classList.remove('sel'));
+  $$('.q').forEach((q,i)=>{q.classList.add('hidden');q.classList.remove('reveal')});
+  showQ(0,false);
+  show('quiz');setProg(0);
+}
+function showQ(i,scroll=true){
+  const el=$$('.q')[i];el.classList.remove('hidden');
+  el.classList.add('reveal');
+  setProg(i);
+  if(scroll)requestAnimationFrame(()=>scrollToEl(el,isM()?26:0));
+}
+function nextIndex(from){
+  for(let i=from+1;i<Q.length;i++){ if(!(Q[i].skipIf&&Q[i].skipIf(A))) return i; }
+  return -1;
+}
+function val(q){return A[q.id]}
+document.addEventListener('click',e=>{
+  const inf=e.target.closest('[data-info]');
+  $$('.info.open').forEach(x=>{if(x!==inf)x.classList.remove('open')});
+  if(inf){e.stopPropagation();if(isM()&&!e.target.closest('.tip'))inf.classList.toggle('open');return}
+  const c=e.target.closest('.card[data-q],.tile[data-q],.card.none[data-q]');
+  if(c){pick(c);return}
+  const a=e.target.closest('[data-act]');if(!a)return;
+  const act=a.dataset.act;
+  if(act==='start')startQuiz();
+  if(act==='restart')startQuiz();
+  if(act==='next')next(a.dataset.q);
+});
+function pick(c){
+  const q=Q.find(x=>x.id===c.dataset.q),v=c.dataset.v;
+  if(q.type==='single'){
+    const changed=A[q.id]!==v;
+    $$(`[data-q="${q.id}"][data-v]`).forEach(x=>x.classList.remove('sel'));
+    c.classList.add('sel');A[q.id]=v;
+    clearTimeout(autoT);autoT=setTimeout(()=>autoNext(q.id,changed),350);
+  }else{
+    const set=new Set(A[q.id]||[]);
+    if(q.none&&v===q.none){ $$(`[data-q="${q.id}"][data-v]`).forEach(x=>x.classList.remove('sel')); set.clear(); }
+    else if(q.none){ const nb=$(`[data-q="${q.id}"][data-v="${q.none}"]`); nb.classList.remove('sel'); set.delete(q.none); }
+    c.classList.toggle('sel');
+    c.classList.contains('sel')?set.add(v):set.delete(v);
+    A[q.id]=[...set];
+  }
+  $('#h-'+q.id).classList.remove('on');
+  // if answer media changed after later questions revealed, nothing to reset in this prototype
+}
+let autoT=null;
+function scrollToQ(el){scrollToEl(el,isM()?26:0)}
+/* single-choice questions move on by themselves */
+function autoNext(id,changed){
+  const i=Q.findIndex(q=>q.id===id),els=$$('.q');
+  if(changed){ // earlier answer changed: later questions start fresh
+    for(let j=i+1;j<Q.length;j++){
+      els[j].classList.add('hidden');els[j].classList.remove('reveal');
+      delete A[Q[j].id];
+      $$(`[data-q="${Q[j].id}"].sel`).forEach(x=>x.classList.remove('sel'));
+    }
+  }
+  const n=nextIndex(i);
+  if(n<0){showResults();return}
+  if(els[n].classList.contains('hidden'))showQ(n);
+  else{setProg(n);scrollToQ(els[n])}
+}
+function next(id){
+  const i=Q.findIndex(q=>q.id===id),q=Q[i];
+  const a=A[id];
+  if(!a||(Array.isArray(a)&&!a.length)){
+    if(q.type==='multi'&&i<Q.length-1){/* multi optional: allow skipping */}
+    else{$('#h-'+id).classList.add('on');return}
+  }
+  const n=nextIndex(i);
+  if(n<0){showResults();return}
+  showQ(n);
+}
+function onScroll(){
+  if($('#quiz').classList.contains('hidden'))return;
+  const a=$('#app'),mid=isM()?a.getBoundingClientRect().top+a.clientHeight*.45:innerHeight*.45;let best=0;
+  $$('.q').forEach((q,i)=>{if(!q.classList.contains('hidden')&&q.getBoundingClientRect().top<mid)best=i});
+  if(best!==cur)setProg(best);
+}
+window.addEventListener('scroll',onScroll,{passive:true});
+$('#app').addEventListener('scroll',onScroll,{passive:true});
+
+/* ----- results ----- */
+function chips(){
+  const L=[];
+  const dev={smartphone:'My smartphone',compact:'A compact camera',ilc:'An interchangeable lens camera',pro:'A professional interchangeable lens camera'};
+  const med={photos:'Mainly photos',both:'Photos and videos',videos:'Mainly videos'};
+  const want={learn:'Something to learn with',pro:'Something I can go pro with',every:'Something I can take everywhere'};
+  const names=(qid,pre)=>{const q=Q.find(x=>x.id===qid);return (A[qid]||[]).map(v=>pre+q.opts.find(o=>o[0]===v)[1])};
+  if(A.device)L.push(dev[A.device]);if(A.media)L.push(med[A.media]);if(A.want)L.push(want[A.want]);
+  L.push(...names('photo','Photos: '),...names('video','Videos: '));
+  const q=Q.find(x=>x.id==='feat');(A.feat||[]).forEach(v=>{if(v!=='none')L.push(q.opts.find(o=>o[0]===v)[1])});
+  return L;
+}
+function showResults(){
+  const alts=[['r8','EOS R8','Step up to full-frame photography and video and realise your creative ambitions.','£1,229.99','Full-frame sensor'],
+   ['r7','EOS R7','Explore the wild with a camera that packs sensational speed and image quality in a portable APS-C body designed for the future.','£1,089.99','VR capable'],
+   ['r6ii','EOS R6 Mark II',"Stills or video, action or portrait: the EOS R6 Mark II's blend of performance and image quality lets your creativity thrive.",'£1,699.99','VR capable']];
+  const mt=MATCH.map(t=>`<span class="tag m">${t}</span>`).join('');
+  const ch=chips().map(c=>`<span class="chip">${c}</span>`).join('');
+  $('#resBody').innerHTML=`
+   <div class="nav"><a class="back" data-act="toq" style="cursor:pointer"><img src="${I}back.svg" alt="">Back to questions</a>
+     <div class="acts"><button class="txt" data-act="restart">Start over</button></div></div>
+   <div class="lblh">YOUR ANSWERS</div>
+   <div class="chips">${ch}</div>
+   <details class="ans-acc"><summary>YOUR ANSWERS (${chips().length})</summary><div class="chips">${ch}</div></details>
+   <div class="rec-h"><div><h2>Our recommendation</h2><p>The best fit for what you told us</p></div>
+     <div class="rec-acts">
+       <button class="txt dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>Download results (PDF)</button>
+       <button class="btn ghost" data-act="compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="7" height="14" rx="1.5"/><rect x="14" y="5" width="7" height="14" rx="1.5"/><path d="M11 12h2" /></svg>Compare Cameras</button>
+     </div></div>
+   <div class="reccard"><div class="im"><img src="${I}r6iii.png" alt=""><span class="badge">BEST MATCH</span></div>
+     <div class="dt"><h3>EOS R6 Mark III</h3>
+      <div><div class="sm">MATCHES YOUR ANSWERS</div><div class="tags">${mt}</div></div>
+      <div><div class="sm">ALSO WORTH KNOWING</div><div class="tags"><span class="tag">Autofocus: body detection</span><button class="txt">Show more specs</button></div></div>
+      <div class="sp"></div><hr>
+      <div class="pa"><div><span class="price">£2,799.99</span><span class="cb">£200 cashback</span><small>Body only, inc. VAT. From £116.67 per month</small></div><button class="btn" style="width:200px">View product</button></div></div></div>
+   <div class="alt-h"><h2>These cameras will also match your needs</h2><p>Strong matches if you want a different size, style or budget</p></div>
+   <div class="alts">${alts.map(a=>`<div class="altc"><div class="im"><img src="${I}${a[0]}.png" alt=""></div><div class="bd"><h3>${a[1]}</h3><p class="d">${a[2]}</p>
+     <div class="sm" style="margin:0">MATCHES YOUR ANSWERS</div><div class="tags">${mt}<span class="tag">${a[4]}</span></div><hr>
+     <div class="price">${a[3]}<small>Body only, inc. VAT</small></div><button class="btn">View product</button></div></div>`).join('')}</div>
+   <p class="pw">Powered by ZOOVU</p><p class="dnote only-m" style="padding:16px 0 0">Concept mock, not a live build</p>`;
+  show('results');
+}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-act]');if(!a)return;
+  if(a.dataset.act==='toq'){show('quiz');setProg(Q.length-1);requestAnimationFrame(()=>{const els=$$('.q:not(.hidden)');scrollToEl(els[els.length-1],isM()?26:0,false)})}
+  if(a.dataset.act==='compare'){removed=[];renderCmp();show('compare')}
+  if(a.dataset.act==='toresults')show('results');
+  if(a.dataset.act==='rm'&&!a.disabled){removed.push(a.dataset.id);renderCmp()}
+  if(a.dataset.act==='add'){removed=removed.filter(x=>x!==a.dataset.id);renderCmp()}
+});
+
+/* ----- compare ----- */
+function renderCmp(){
+  const cams=CAMS.filter(c=>!removed.includes(c.id)),gone=CAMS.filter(c=>removed.includes(c.id));
+  const n=cams.length,dis=n<=2?'disabled':'';
+  const col=(c,idx)=>`<div class="col"><div class="chd"><div class="tr">${c.best?'<span class="bm">BEST MATCH</span>':'<span></span>'}<button class="x" ${dis} data-act="rm" data-id="${c.id}" aria-label="Remove ${c.name}">×</button></div>
+     <div class="im"><img src="${I}${c.img}" alt=""></div><b>${c.name}</b><div class="p">${c.price}</div><button class="btn">View product</button></div>
+     <div class="sec"></div>${MATCH.map(()=>'<div class="cell"><span class="yes">Yes</span></div>').join('')}<div class="sec"></div>${c.vals.map(v=>`<div class="cell">${v}</div>`).join('')}</div>`;
+  const labels=`<div class="lab"><div class="cl"><b>Your ${n} cameras</b><span>Remove the cameras you do not need with the × button.</span></div>
+    <div class="sec">MATCHES YOUR ANSWERS</div>${MATCH.map(t=>`<div class="cell l s">${t}</div>`).join('')}<div class="sec">KEY SPECS</div>${SPECS.map(t=>`<div class="cell l">${t}</div>`).join('')}</div>`;
+  const desk=`<div class="ctab only-d">${labels}<div class="cols">${cams.map(col).join('')}</div>${gone.length?`<div class="slots">${gone.map(g=>`<div class="addslot" data-act="add" data-id="${g.id}"><span class="pl">+</span>Add ${g.name} back<small>Up to 4 cameras</small></div>`).join('')}</div>`:''}</div>`;
+  // mobile
+  const head=cams.map(c=>`<div class="col"><div class="chd"><div class="tr">${c.best?'<span class="bm">BEST MATCH</span>':'<span></span>'}<button class="x" ${dis} data-act="rm" data-id="${c.id}">×</button></div><div class="im"><img src="${I}${c.img}" alt=""></div><b>${c.name}</b><div class="p">${c.price}</div><button class="btn">View product</button></div></div>`).join('');
+  const row=(lab,fn,sp)=>`<div class="mrowlab ${sp?'sp':''}">${lab}</div><div class="mrowv">${cams.map(fn).join('').replace(/<div class="cell/g,'<div class="cell')}</div>`;
+  const mob=`<div class="scr only-m"><div class="ctab"><div class="cols">${head}</div>
+    <div class="msec">MATCHES YOUR ANSWERS</div>${MATCH.map(t=>row(t,()=>'<div class="cell"><span class="yes">Yes</span></div>')).join('')}
+    <div class="msec">KEY SPECS</div>${SPECS.map((t,i)=>row(t,c=>`<div class="cell">${c.vals[i]}</div>`,1)).join('')}
+    ${gone.map(g=>`<div class="addm" data-act="add" data-id="${g.id}">+ Add ${g.name} back</div>`).join('')}</div></div>`;
+  $('#cmpBody').innerHTML=`<a class="bk" data-act="toresults">‹&nbsp; Back to results</a><h1>Compare cameras</h1>
+   <p class="lead">The ${n} cameras that match your answers. Remove the ones you are not interested in right now, and add them back any time.</p>${desk}${mob}
+   <p class="dnote only-m">Concept mock, not a live build</p>`;
+}
+
+/* device switch */
+function setMode(m){
+  document.body.classList.toggle('m',m);
+  $('#bd').classList.toggle('on',!m);$('#bm').classList.toggle('on',m);
+  $('#progV').style.display=!m&&!$('#quiz').classList.contains('hidden')?'flex':'none';
+  if(!$('#compare').classList.contains('hidden'))renderCmp();
+}
+$('#bd').onclick=()=>setMode(false);$('#bm').onclick=()=>setMode(true);
+if(innerWidth<700){document.body.classList.add('real');setMode(true);$('.devsw').style.display='none'}
+show('plp');
+</script>
+</body>
+</html>
